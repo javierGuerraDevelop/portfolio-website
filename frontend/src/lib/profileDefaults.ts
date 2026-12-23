@@ -5,11 +5,11 @@ export const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/javierguerradev
 
 export const DEFAULT_PROFILE = {
     name: 'Javier Guerra',
-    title: 'Systems Software Engineer',
+    title: 'Software Engineer',
     email: 'guerrajavierswe@att.net',
     location: 'United States',
     shortBio:
-        'Systems software engineer with a foundation in low-level, high-performance modern C++, transitioning to Rust for memory safety, fearless concurrency, and reliable backend services.',
+        'Software engineer with a foundation in low-level, high-performance modern C++, transitioning to Rust for memory safety, fearless concurrency, and reliable backend services.',
     socialLinks: [
         { name: 'GitHub', url: GITHUB_PROFILE_URL, icon: 'github' },
         { name: 'LinkedIn', url: LINKEDIN_PROFILE_URL, icon: 'linkedin' },

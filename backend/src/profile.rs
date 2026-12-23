@@ -2,12 +2,12 @@ use crate::models::{Profile, Skill, SocialLink};
 
 /// Returns the static portfolio profile content served by `GET /api/profile`.
 pub fn default_profile() -> Profile {
-    let short_bio = "Systems software engineer with a foundation in low-level, high-performance modern C++, transitioning to Rust for memory safety, fearless concurrency, and reliable backend services.";
-    let bio = "Systems software engineer with a background in low-level, high-performance computing using modern C++. I focus on deterministic performance, memory layout, and clean abstractions close to the hardware.\n\nI am deliberately transitioning my systems and backend work to Rust—bringing compile-time memory safety, fearless concurrency, and expressive type guarantees to network services, developer tooling, and performance-critical software.";
+    let short_bio = "Software engineer with a foundation in low-level, high-performance modern C++, transitioning to Rust for memory safety, fearless concurrency, and reliable backend services.";
+    let bio = "Software engineer with a background in low-level, high-performance computing using modern C++. I focus on deterministic performance, memory layout, and clean abstractions close to the hardware.\n\nI am deliberately transitioning my systems and backend work to Rust—bringing compile-time memory safety, fearless concurrency, and expressive type guarantees to network services, developer tooling, and performance-critical software.";
 
     Profile {
         name: "Javier Guerra".to_owned(),
-        title: "Systems Software Engineer".to_owned(),
+        title: "Software Engineer".to_owned(),
         email: "guerrajavierswe@att.net".to_owned(),
         location: "United States".to_owned(),
         bio: bio.to_owned(),

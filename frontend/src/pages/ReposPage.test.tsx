@@ -2,29 +2,28 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReposPage } from './ReposPage';
-import type { Repository } from '@/types';
+import type { Repository } from '@/api';
 
-const { useApiMock } = vi.hoisted(() => ({ useApiMock: vi.fn() }));
+const { useReposMock } = vi.hoisted(() => ({ useReposMock: vi.fn() }));
 
 vi.mock('@/hooks', () => ({
-    useApi: useApiMock,
-    postApi: vi.fn(),
+    useRepos: useReposMock,
 }));
 
 function makeRepo(overrides: Partial<Repository> = {}): Repository {
     return {
         id: 1,
         name: 'alpha',
-        full_name: 'javier/alpha',
+        full_name: 'javierGuerraDevelop/alpha',
         description: 'Demo repository',
-        html_url: 'https://github.com/javier/alpha',
-        clone_url: 'https://github.com/javier/alpha.git',
-        language: 'TypeScript',
+        html_url: 'https://github.com/javierGuerraDevelop/alpha',
+        clone_url: 'https://github.com/javierGuerraDevelop/alpha.git',
+        language: 'Rust',
         stargazers_count: 3,
         forks_count: 1,
         watchers_count: 3,
         open_issues_count: 0,
-        topics: ['demo'],
+        topics: ['rust', 'systems'],
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-06-01T00:00:00Z',
         pushed_at: '2024-06-01T00:00:00Z',
@@ -37,7 +36,7 @@ function makeRepo(overrides: Partial<Repository> = {}): Repository {
 
 function renderRepos() {
     return render(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
             <ReposPage />
         </MemoryRouter>,
     );
@@ -45,28 +44,38 @@ function renderRepos() {
 
 describe('ReposPage', () => {
     beforeEach(() => {
-        useApiMock.mockReset();
+        useReposMock.mockReset();
     });
 
-    it('shows skeleton placeholders while loading', () => {
-        useApiMock.mockReturnValue({ data: null, loading: true, error: null, refetch: vi.fn() });
+    it('shows skeleton placeholders and C++/Rust default filters while loading', () => {
+        useReposMock.mockReturnValue({
+            data: null,
+            message: null,
+            loading: true,
+            error: null,
+            refetch: vi.fn(),
+        });
 
         const { container } = renderRepos();
 
         expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+        expect(screen.getByRole('button', { name: 'Rust' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'C++' })).toBeInTheDocument();
         expect(screen.queryByText(/no repositories found/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/showing .* repositories/i)).not.toBeInTheDocument();
     });
 
-    it('renders the repositories returned by the API', () => {
-        useApiMock.mockReturnValue({
+    it('renders repositories with always-visible GitHub links and a stale-cache notice when present', () => {
+        const refetch = vi.fn();
+        useReposMock.mockReturnValue({
             data: [
                 makeRepo(),
-                makeRepo({ id: 2, name: 'beta', description: 'Second repo', language: 'Go' }),
+                makeRepo({ id: 2, name: 'beta', description: 'Second repo', language: 'C++' }),
             ],
+            message: 'Serving cached results; GitHub is currently unavailable',
             loading: false,
             error: null,
-            refetch: vi.fn(),
+            refetch,
         });
 
         renderRepos();
@@ -74,17 +83,29 @@ describe('ReposPage', () => {
         expect(
             screen.getByRole('heading', { level: 1, name: 'GitHub Repositories' }),
         ).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Serving cached results; GitHub is currently unavailable',
+        );
         expect(screen.getByRole('heading', { name: 'alpha' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'beta' })).toBeInTheDocument();
         expect(screen.getByText('Showing 2 of 2 repositories')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'View alpha on GitHub' })).toHaveAttribute(
-            'href',
-            'https://github.com/javier/alpha',
-        );
+
+        const alphaLink = screen.getByRole('link', { name: 'View alpha on GitHub' });
+        expect(alphaLink).toHaveAttribute('href', 'https://github.com/javierGuerraDevelop/alpha');
+        expect(alphaLink.className).not.toContain('opacity-0');
+
+        fireEvent.click(screen.getByRole('button', { name: /refresh/i }));
+        expect(refetch).toHaveBeenCalledTimes(1);
     });
 
     it('shows the empty state when the API returns no repositories', () => {
-        useApiMock.mockReturnValue({ data: [], loading: false, error: null, refetch: vi.fn() });
+        useReposMock.mockReturnValue({
+            data: [],
+            message: null,
+            loading: false,
+            error: null,
+            refetch: vi.fn(),
+        });
 
         renderRepos();
 
@@ -94,8 +115,9 @@ describe('ReposPage', () => {
 
     it('shows the error state with a retry action', () => {
         const refetch = vi.fn();
-        useApiMock.mockReturnValue({
+        useReposMock.mockReturnValue({
             data: null,
+            message: null,
             loading: false,
             error: 'Failed to load repositories',
             refetch,

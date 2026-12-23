@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skill } from '@/types';
+import type { Skill } from '@/api';
 
 interface SkillCardProps {
     skill: Skill;
@@ -10,7 +10,7 @@ interface SkillCardProps {
 export function SkillCard({ skill, index }: SkillCardProps) {
     return (
         <Card
-            className='bg-card/50 border-border/50 hover:border-primary/30 transition-all duration-300 opacity-0 animate-fade-in-up'
+            className='h-full surface-card hover:border-primary/40 transition-all duration-300 opacity-0 animate-fade-in-up'
             style={{ animationDelay: `${index * 100}ms` }}
         >
             <CardHeader className='pb-3'>
@@ -24,7 +24,7 @@ export function SkillCard({ skill, index }: SkillCardProps) {
                         <Badge
                             key={item}
                             variant='secondary'
-                            className='transition-all duration-200 hover:bg-primary/20 hover:text-primary'
+                            className='font-mono text-xs transition-colors duration-200 hover:bg-primary/20 hover:text-primary'
                         >
                             {item}
                         </Badge>

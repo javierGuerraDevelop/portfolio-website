@@ -2,7 +2,7 @@ import { Star, GitFork, ExternalLink, Circle } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Repository } from '@/types';
+import type { Repository } from '@/api';
 import { getLanguageColor } from '@/lib/utils';
 
 interface RepoCardProps {
@@ -11,7 +11,7 @@ interface RepoCardProps {
 
 export function RepoCard({ repo }: RepoCardProps) {
     return (
-        <Card className='group h-full flex flex-col bg-card/50 hover:bg-card/80 border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1'>
+        <Card className='group h-full flex flex-col surface-card hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1'>
             <CardHeader className='pb-3'>
                 <div className='flex items-start justify-between gap-2'>
                     <h3 className='font-display font-semibold text-lg group-hover:text-primary transition-colors truncate'>
@@ -20,7 +20,7 @@ export function RepoCard({ repo }: RepoCardProps) {
                     <Button
                         variant='ghost'
                         size='icon'
-                        className='shrink-0 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity'
+                        className='shrink-0 h-8 w-8 text-muted-foreground hover:text-primary focus-visible:text-primary'
                         asChild
                     >
                         <a
@@ -29,7 +29,7 @@ export function RepoCard({ repo }: RepoCardProps) {
                             rel='noopener noreferrer'
                             aria-label={`View ${repo.name} on GitHub`}
                         >
-                            <ExternalLink className='w-4 h-4' />
+                            <ExternalLink className='w-4 h-4' aria-hidden='true' />
                         </a>
                     </Button>
                 </div>
@@ -42,12 +42,12 @@ export function RepoCard({ repo }: RepoCardProps) {
                 {repo.topics && repo.topics.length > 0 && (
                     <div className='flex flex-wrap gap-1.5'>
                         {repo.topics.slice(0, 4).map((topic) => (
-                            <Badge key={topic} variant='ghost' className='text-xs'>
+                            <Badge key={topic} variant='ghost' className='text-xs font-mono'>
                                 {topic}
                             </Badge>
                         ))}
                         {repo.topics.length > 4 && (
-                            <Badge variant='ghost' className='text-xs'>
+                            <Badge variant='ghost' className='text-xs font-mono'>
                                 +{repo.topics.length - 4}
                             </Badge>
                         )}
@@ -55,24 +55,31 @@ export function RepoCard({ repo }: RepoCardProps) {
                 )}
             </CardContent>
 
-            <CardFooter className='pt-3 border-t border-border/50'>
+            <CardFooter className='pt-3 border-t border-border/60'>
                 <div className='flex items-center justify-between w-full text-sm text-muted-foreground'>
                     <div className='flex items-center gap-4'>
                         {repo.language && (
-                            <span className='flex items-center gap-1.5'>
+                            <span className='flex items-center gap-1.5 font-mono text-xs text-foreground/90'>
                                 <Circle
-                                    className='w-3 h-3 fill-current'
+                                    className='w-2.5 h-2.5 fill-current'
                                     style={{ color: getLanguageColor(repo.language) }}
+                                    aria-hidden='true'
                                 />
                                 {repo.language}
                             </span>
                         )}
-                        <span className='flex items-center gap-1'>
-                            <Star className='w-4 h-4' />
+                        <span
+                            className='flex items-center gap-1'
+                            aria-label={`${repo.stargazers_count} stars`}
+                        >
+                            <Star className='w-3.5 h-3.5' aria-hidden='true' />
                             {repo.stargazers_count}
                         </span>
-                        <span className='flex items-center gap-1'>
-                            <GitFork className='w-4 h-4' />
+                        <span
+                            className='flex items-center gap-1'
+                            aria-label={`${repo.forks_count} forks`}
+                        >
+                            <GitFork className='w-3.5 h-3.5' aria-hidden='true' />
                             {repo.forks_count}
                         </span>
                     </div>

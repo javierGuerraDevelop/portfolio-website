@@ -13,11 +13,11 @@ vi.mock('@/hooks', () => ({
 function makeProfile(overrides: Partial<Profile> = {}): Profile {
     return {
         name: 'Javier Guerra',
-        title: 'Systems Software Engineer',
+        title: 'Software Engineer',
         email: 'guerrajavierswe@att.net',
         location: 'United States',
         bio: 'Modern C++ background.\n\nTransitioning to Rust for memory safety.',
-        shortBio: 'Systems engineer',
+        shortBio: 'Software engineer',
         skills: [],
         socialLinks: [],
         experience: [],

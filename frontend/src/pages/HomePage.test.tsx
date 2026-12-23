@@ -26,7 +26,7 @@ describe('HomePage', () => {
         renderHome();
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Javier Guerra');
-        expect(screen.getByText('Systems Software Engineer')).toBeInTheDocument();
+        expect(screen.getByText('Software Engineer')).toBeInTheDocument();
         expect(screen.getByText(/transitioning to Rust for memory safety/i)).toBeInTheDocument();
         expect(screen.queryByText(/golang/i)).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(

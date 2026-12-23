@@ -195,6 +195,11 @@ async fn get_profile_returns_camel_case_profile_contract() {
 
     let parsed: Profile = serde_json::from_value(data).expect("must match Profile schema");
     assert_eq!(parsed.name, "Javier Guerra");
+    assert_eq!(parsed.title, "Systems Software Engineer");
+    assert!(parsed.bio.contains("C++"));
+    assert!(parsed.bio.contains("Rust"));
+    assert!(!parsed.bio.contains("Golang"));
+    assert!(!parsed.skills.is_empty());
     assert_eq!(parsed.social_links.len(), 2);
 }
 

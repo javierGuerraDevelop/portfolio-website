@@ -53,6 +53,7 @@ Definition of done: `cargo fmt --check`, `cargo clippy --all-targets -- -D warni
 - Extracted typed `frontend/src/api/` client with `AbortController` cleanup, GET header hygiene, defensive response parsing, and stale-cache notice support; updated C++ → Rust narrative and skills, accessibility polish, Contact D-015 bounds + honeypot, hardened `nginx.conf`, and removed unused `VITE_GITHUB_USERNAME`.
 - Point the frontend at the backend using only `VITE_API_URL` and verify all four pages (`/`, `/about`, `/repos`, `/contact`) against the live local backend.
 - Verify no token, secret, or contact PII appears in API responses, logs, or the built `dist/`.
+- Added Google Cloud Run multi-container deployment config (`cloudrun.service.yaml`, `frontend/Dockerfile.cloudrun`, `frontend/nginx.cloudrun.conf`), fixed `backend/Dockerfile.dev` stale placeholder build caching, deployed `portfolio-website` in `us-east1`, and mapped `jguer.dev` / `www.jguer.dev` (D-021).
 
 Definition of done: all four pages work end-to-end against the local backend; backend and frontend checks and builds are green.
 

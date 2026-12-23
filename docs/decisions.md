@@ -121,3 +121,10 @@ Dates refer to 2026.
 - **Context:** Keeping dependencies on current stable releases eliminates legacy ESLint 8 / PostCSS / Tailwind 3 / React 18 drift and brings `frontend/` in line with `frontend/AGENTS.md`. `typescript-eslint` 8.77 declares peerDependency `typescript >=4.8.4 <6.1.0`, so TypeScript 7.x cannot yet be linted without peer conflicts. `lucide-react` 1.x removed brand icons.
 - **Alternatives:** Force TypeScript 7 with broken/suppressed lint rules (rejected); stay on Tailwind CSS 3 / ESLint 8 (rejected: stale toolchain); add a third-party brand icon package for two SVGs (rejected: unnecessary dependency).
 - **Outcome:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm audit` pass cleanly with zero warnings or vulnerabilities; backend `cargo fmt`, `cargo clippy`, `cargo test`, and `cargo build --release` remain green with 100% frozen API contract compatibility. Revisit TypeScript 7 once `typescript-eslint` widens its peer range.
+
+## D-021 — Production deployment on Google Cloud Run with `jguer.dev` (2026-12-23)
+
+- **Decision:** Deploy the portfolio to Google Cloud Run (`us-east1`) as a single multi-container service (`cloudrun.service.yaml`): `frontend` nginx ingress on port `8080` (`frontend/Dockerfile.cloudrun`, `frontend/nginx.cloudrun.conf`) proxying `/api/` to the `backend` Rust sidecar on `127.0.0.1:8081` (`backend/Dockerfile`), mapped to `jguer.dev` and `www.jguer.dev` via Cloud Run Domain Mappings with Google-managed TLS. Secrets (such as `GITHUB_TOKEN`) live in GCP Secret Manager.
+- **Context:** Supersedes D-001's EC2 VPS operational overhead with scale-to-zero managed containers while keeping `docker-compose.yml` intact for local/VPS parity.
+- **Alternatives:** Two separate Cloud Run services (rejected: requires cross-origin `VITE_API_URL` rebuilds or a paid Cloud Load Balancer for unified routing); keeping EC2 + Let's Encrypt certbot (rejected: ongoing VM and TLS renewal maintenance).
+- **Outcome:** Single public origin (`https://jguer.dev`), automatic TLS provisioning/renewal, scale-to-zero cost efficiency, and zero backend code changes.

@@ -11,10 +11,13 @@ RUN mkdir -p src \
     && printf 'pub fn placeholder() {}\n' > src/lib.rs \
     && printf 'fn main() {}\n' > src/main.rs \
     && cargo build --locked \
+    && cargo clean -p portfolio-backend \
     && rm -rf src
 
 COPY src ./src
 COPY fixtures ./fixtures
+
+RUN cargo build --locked
 
 EXPOSE 8080
 

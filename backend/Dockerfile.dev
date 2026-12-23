@@ -1,22 +1,17 @@
-# Development Dockerfile
-FROM node:24-alpine
+FROM rust:1-bookworm
 
 WORKDIR /app
 
-# Enable pnpm via Corepack
-RUN corepack enable
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir -p src \
+    && printf 'pub fn placeholder() {}\n' > src/lib.rs \
+    && printf 'fn main() {}\n' > src/main.rs \
+    && cargo build --locked \
+    && rm -rf src
 
-# Copy package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY src ./src
+COPY fixtures ./fixtures
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
-
-# Copy source code
-COPY . .
-
-# Expose port
 EXPOSE 8080
 
-# Start the dev server with watch
-CMD ["pnpm", "run", "dev"]
+CMD ["cargo", "run"]

@@ -82,8 +82,3 @@ Validation (frozen in D-015):
 
 Success: `{ "success": true, "data": null }`. Validation failure: `400` with the error
 envelope. Spam protection: `429` with the error envelope.
-
-## Internal
-
-Parking endpoints were moved out of this public repository into a separate private companion service
-(see D-019). This backend serves only the four public endpoints documented above.

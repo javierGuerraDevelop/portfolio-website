@@ -33,16 +33,11 @@ Repo-wide conventions for this monorepo. Package-specific rules live in:
 ## Secrets and private data
 
 - Never commit `.env` or real credentials. `.env.example` is the committed template; only `VITE_*` values may reach the client, and they must never be secrets.
-- This repository is public. Real personal data stays out of commits, including the Go parking reference (`backend/parking_endpoint_go/`) and all parking code or guest data (see `docs/decisions.md` D-008, D-009, D-019).
+- This repository is public. Real personal data stays out of commits (see `docs/decisions.md` D-008).
 
 ## Internal planning
 
 - `implementation_instructions.md` is local-only, gitignored, and must never appear in git history.
-
-## Safety — parking endpoints
-
-- Parking lives in a separate private repository and is excluded from this public repo.
-- Parking registration calls a live third-party service and creates a real parking pass. Never invoke it in tests, CI, or local dev. Do not write automated tests for it; the owner verifies manually (see `docs/decisions.md` D-010).
 
 ## Docs upkeep
 

@@ -6,8 +6,8 @@ Last updated: 2026-12-23.
 ## Phase 0 — Discovery and plan ✅ (approved 2026-09-30)
 
 - Frontend inventory completed with the explore pass (framework, router, package manager, API calls, env config, build tooling).
-- Clarifying questions answered; decisions recorded in `decisions.md` (D-001 … D-010).
-- Confirmed conventions: EC2 VPS + Docker Compose; pnpm 12 for both packages; `VITE_API_URL`; pinned repos via GraphQL; Resend for contact; static profile content; parking as regular backend endpoints.
+- Clarifying questions answered; decisions recorded in `decisions.md` (D-001 … D-008).
+- Confirmed conventions: EC2 VPS + Docker Compose; pnpm 12 for both packages; `VITE_API_URL`; pinned repos via GraphQL; Resend for contact; static profile content.
 
 ### Contract summary (frontend is authoritative; formalized in Phase 2)
 
@@ -16,7 +16,6 @@ Last updated: 2026-12-23.
 - `GET /api/repos` → `Repository[]` (pinned order; 19 fields exactly as in `frontend/src/types/index.ts`).
 - `POST /api/contact` → `null`; body `{ name, email, subject, message }`.
 - `GET /api/health` → ops probe (unused by the UI).
-- Parking (Phase 6, raw responses, not the envelope): `GET /api/parking/guests` → `{ guests: string[] }`; `POST /api/parking/register/:name` → `{ hoa_status: number, hoa_body: string }`.
 
 ## Phase 1 — Repo hygiene and landing the frontend as PRs ✅
 
@@ -26,10 +25,10 @@ Slices (one branch/PR at a time; owner merges before the next starts):
 2. ✅ `chore/frontend-tooling` — pnpm migration, ESLint, Vitest + Testing Library, scripts (`test`, `test:watch`, `typecheck`, `format`), `.env.example`. `src/` untouched. Merged (PR #2).
 3. ✅ `feat/app-shell-home` — Vite shell, layout, UI kit, hooks/types, Home page + smoke test. Merged (PR #3).
 4. ✅ `feat/about-contact` — About + Contact pages, Contact form tests. Merged (PR #4).
-5. ✅ `feat/repos-parking` — Repos + RepoCard + hidden ParkingPage; Repos state tests. Parking page lands unchanged; no parking API invocation anywhere. Merged (PR #5).
+5. ✅ Repos + RepoCard + Repos state tests. Merged (PR #5).
 6. ✅ `chore/polish` *(approved subset)* — Prettier sweep, heading a11y fixes, unused code/asset/dependency removal, responsive audit, `nginx.conf`. Merged (PR #6). Deferred: stale-cache notice, Home error notice, `VITE_GITHUB_USERNAME` cleanup (D-012).
 
-Definition of done: frontend fully tracked via merged PRs; `pnpm lint && pnpm typecheck && pnpm test && pnpm build` green in `frontend/`; `implementation_instructions.md` and `backend/parking_endpoint_go/` never staged; no attribution in any commit or PR. ✅ Met.
+Definition of done: frontend fully tracked via merged PRs; `pnpm lint && pnpm typecheck && pnpm test && pnpm build` green in `frontend/`; `implementation_instructions.md` never staged; no attribution in any commit or PR. ✅ Met.
 
 ## Phase 2 — Freeze the API contract ✅
 
@@ -64,11 +63,6 @@ Definition of done: all four pages work end-to-end against the local backend; ba
 - Mark phases complete here; update `AGENTS.*.md` if commands or structure changed.
 
 Definition of done: CI green; a new developer can run everything in under 10 minutes.
-
-## Phase 6 — Parking endpoints (moved to separate private service) ✅
-
-- Parking page was removed from the public frontend (`chore/remove-parking-page`, PR #9), and the parking service lives in a separate private repository outside this public repo (D-019).
-- No parking code, routes, or guest data live in this public repository.
 
 ## Open items / risks
 

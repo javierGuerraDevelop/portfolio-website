@@ -128,3 +128,10 @@ Dates refer to 2026.
 - **Context:** D-005/D-015 define delivery and validation; the endpoint must resist spam without a captcha and must not break boot for deployments that only serve the public pages.
 - **Alternatives:** Global rate limiting (rejected: the other endpoints are cache-backed); requiring Resend keys at boot (rejected: tokenless/local setups could not start); 502 for provider failures (kept 502 reserved for GitHub, D-013).
 - **Outcome:** The limit and states are implemented and covered by integration tests.
+
+## D-019 — Backend rewrite in Rust with Axum (2026-12-23)
+
+- **Decision:** Rewrite `backend/` from Node.js/TypeScript (Fastify) to stable Rust (edition 2024) using `axum` 0.8, `tokio`, `serde`/`serde_json`, `reqwest` (with `rustls-tls`), `tower-http`, `tracing`/`tracing-subscriber`, and `thiserror`. Call GitHub GraphQL and Resend REST APIs directly with `reqwest` instead of pulling in SDK wrappers. Keep parking strictly out of this public repository in a separate private Rust service.
+- **Context:** The portfolio showcases systems and backend engineering; Rust provides a single static-like native binary, low memory footprint on the EC2 VPS, compile-time type safety, and minimal runtime image size while preserving 100% wire compatibility with `backend/openapi.yaml` and the unchanged React frontend (`frontend/`).
+- **Alternatives:** Keep Fastify on Node.js 24; rewrite in Go (`net/http`); use Actix-web or Rocket; add third-party GitHub/Resend Rust SDKs (rejected: unnecessary dependency weight for two simple HTTP JSON calls).
+- **Outcome:** `backend/` builds to a minimal Debian slim container with CA certificates, preserves all environment variables, JSON envelopes, validation rules, TTL caching, rate limiting, CORS allowlist, and security headers, and passes full unit and router-level integration tests without binding sockets or calling live APIs.

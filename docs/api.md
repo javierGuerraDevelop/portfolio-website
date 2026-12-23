@@ -3,10 +3,10 @@
 Frozen contract for the portfolio frontend. Canonical sources:
 
 - `backend/openapi.yaml` — machine-readable contract (public endpoints only).
-- `backend/src/schemas/` — zod schemas and inferred TypeScript types (runtime source of truth).
+- `backend/src/models.rs` — Rust serde models and request validation (runtime source of truth).
 - `docs/frontend-analysis.md` — how the frontend consumes each endpoint.
 
-Changing a frozen shape means updating `openapi.yaml`, the zod schemas, this document, and any
+Changing a frozen shape means updating `openapi.yaml`, `backend/src/models.rs`, this document, and any
 frontend types in the same change, and requires owner sign-off.
 
 Base URLs:
@@ -85,18 +85,5 @@ envelope. Spam protection: `429` with the error envelope.
 
 ## Internal
 
-Not part of the public contract (`openapi.yaml`); raw responses, **not** the envelopes.
-Implemented last (D-010, Phase 6), exact parity with the Go reference.
-
-### GET /api/parking/guests
-
-`{ "guests": ["Name A", "Name B"] }` — names sorted.
-
-### POST /api/parking/register/:name
-
-Mirrors the upstream HOA status with body
-`{ "hoa_status": 200, "hoa_body": "<raw upstream body string>" }`. Unknown guest:
-`400 { "error": "unknown guest: <name>" }`.
-
-> **Danger:** registration calls a live third-party service and creates a real parking pass.
-> Never invoke it in tests, CI, or local development. The owner verifies manually on the VPS.
+Parking endpoints were moved out of this public repository into a separate private companion service
+(see D-019). This backend serves only the four public endpoints documented above.

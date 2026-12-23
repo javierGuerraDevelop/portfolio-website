@@ -3,19 +3,19 @@
 Repo-wide conventions for this monorepo. Package-specific rules live in:
 
 - `frontend/AGENTS.md` — React + Vite SPA (Home, About, Repos, Contact).
-- `backend/AGENTS.md` — Fastify + TypeScript API serving the SPA.
+- `backend/AGENTS.md` — Rust + Axum API serving the SPA.
 
 ## Layout
 
 - `frontend/` — React 18 + TypeScript + Vite 7 + Tailwind CSS.
-- `backend/` — Fastify 5 + TypeScript + zod + pino, Vitest 5 (scaffolded in Phase 3).
-- `docs/` — `plan.md` (phases and status) and `decisions.md` (decision log).
-- Deploy target: AWS EC2 VPS running `docker-compose.yml` (nginx + Node), per `docs/decisions.md` D-001.
+- `backend/` — Rust (edition 2024) + Axum 0.8 + Tokio + reqwest (rustls) + tower-http + tracing.
+- `docs/` — `plan.md` (phases and status), `decisions.md` (decision log), `api.md`, and `frontend-analysis.md`.
+- Deploy target: AWS EC2 VPS running `docker-compose.yml` (nginx + Rust backend), per `docs/decisions.md` D-001 and D-019.
 
 ## Packages and tooling
 
-- Package manager: pnpm 12 for both packages. One lockfile per package (`frontend/pnpm-lock.yaml`, `backend/pnpm-lock.yaml`). Never use npm or yarn.
-- Node.js 24 LTS is the target runtime. Strict TypeScript everywhere.
+- Frontend: pnpm 12 (`frontend/pnpm-lock.yaml`) on Node.js 24 LTS with strict TypeScript. Never use npm or yarn.
+- Backend: Cargo (`backend/Cargo.toml`, `backend/Cargo.lock`) on stable Rust.
 
 ## Git and PRs
 
@@ -33,7 +33,7 @@ Repo-wide conventions for this monorepo. Package-specific rules live in:
 ## Secrets and private data
 
 - Never commit `.env` or real credentials. `.env.example` is the committed template; only `VITE_*` values may reach the client, and they must never be secrets.
-- This repository is public. Real personal data stays out of commits, including the Go parking reference (`backend/parking_endpoint_go/`) and all parking guest data (see `docs/decisions.md` D-008, D-009).
+- This repository is public. Real personal data stays out of commits, including the Go parking reference (`backend/parking_endpoint_go/`) and all parking code or guest data (see `docs/decisions.md` D-008, D-009, D-019).
 
 ## Internal planning
 
@@ -41,6 +41,7 @@ Repo-wide conventions for this monorepo. Package-specific rules live in:
 
 ## Safety — parking endpoints
 
+- Parking lives in a separate private repository and is excluded from this public repo.
 - Parking registration calls a live third-party service and creates a real parking pass. Never invoke it in tests, CI, or local dev. Do not write automated tests for it; the owner verifies manually (see `docs/decisions.md` D-010).
 
 ## Docs upkeep

@@ -1,7 +1,7 @@
-# Plan — Portfolio site (React frontend + TypeScript backend)
+# Plan — Portfolio site (React frontend + Rust backend)
 
 Working plan for the repo. Status legend: ✅ done · ▶ in progress · ☐ pending.
-Last updated: 2026-09-30.
+Last updated: 2026-12-23.
 
 ## Phase 0 — Discovery and plan ✅ (approved 2026-09-30)
 
@@ -39,14 +39,14 @@ Definition of done: frontend fully tracked via merged PRs; `pnpm lint && pnpm ty
 
 Definition of done: owner signs off; contract frozen; later changes update contract docs first and require sign-off. ✅ Met.
 
-## Phase 3 — Backend implementation ▶
+## Phase 3 — Backend implementation ✅
 
-- Fastify 5 scaffold with scripts exactly per `backend/AGENTS.md`; `src/lib/env.ts` + `.env.example` (fail fast, no real values committed).
-- `GET /api/health`; GitHub service (pinned repos via GraphQL, in-memory TTL cache, serve stale on failure, rate-limit handling, fixtures for tokenless dev/tests); `GET /api/repos`; `GET /api/profile` (static typed content module); `POST /api/contact` (zod, honeypot, rate limiting, Resend).
-- Cross-cutting: CORS allowlist, security headers, pino request logging, graceful shutdown.
-- Tests: unit + integration (`app.inject()`), explicit rate-limit and stale-cache tests.
+- Rewritten in Rust (edition 2024) + Axum 0.8 as a 100% wire-compatible drop-in replacement for the initial Fastify implementation (D-019); `src/config.rs` + `.env.example` (fail fast, no real values committed).
+- `GET /api/health`; GitHub service (`src/github.rs`: pinned repos via GraphQL using `reqwest`, 10-minute in-memory TTL cache, serve stale on failure, rate-limit handling, fixtures for tokenless dev/tests); `GET /api/repos`; `GET /api/profile` (static typed content in `src/profile.rs`); `POST /api/contact` (request validation, honeypot, per-IP rate limiting, Resend REST delivery).
+- Cross-cutting: CORS allowlist, security headers, `tracing` request logging, graceful `SIGINT`/`SIGTERM` shutdown.
+- Tests: unit + HTTP integration (`tower::ServiceExt::oneshot` directly on the Axum `Router`), explicit rate-limit and stale-cache tests.
 
-Definition of done: `pnpm lint && pnpm typecheck && pnpm test` green; STOP with evidence.
+Definition of done: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and `cargo build --release` green. ✅ Met.
 
 ## Phase 4 — Integration and end-to-end verification ☐
 
@@ -65,15 +65,10 @@ Definition of done: all four pages work end-to-end against the local backend; sc
 
 Definition of done: CI green; a new developer can run everything in under 10 minutes.
 
-## Phase 6 — Parking endpoints (TypeScript port), last milestone ☐
+## Phase 6 — Parking endpoints (moved to separate private service) ✅
 
-- Port `backend/parking_endpoint_go/` to `backend/src/services/parking.ts` + `backend/src/routes/parking.ts`; wire into `buildApp()`.
-- Exact parity: API paths, HOA endpoint URL, device ID byte-identical, payload fields, 15s upstream timeout, `{ guests: string[] }` sorted, `{ hoa_status, hoa_body }` with mirrored upstream status, 400 for unknown guest.
-- Runtime values (guest roster, address, device ID) from `PARKING_*` env vars; `resident_pin` and `unit_number` stay blank as provided; `.env.example` holds placeholders only.
-- No automated tests, no invocation in dev/CI (live calls create a real parking pass); owner verifies manually on the VPS.
-- Go reference files stay gitignored.
-
-Definition of done: typecheck/lint/build green; owner confirms the parking pass flow manually.
+- Parking page was removed from the public frontend (`chore/remove-parking-page`, PR #9), and the parking service lives in a separate private repository outside this public repo (D-019).
+- No parking code, routes, or guest data live in this public repository.
 
 ## Open items / risks
 

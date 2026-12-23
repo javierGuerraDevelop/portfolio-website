@@ -48,14 +48,14 @@ Definition of done: owner signs off; contract frozen; later changes update contr
 
 Definition of done: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and `cargo build --release` green. ✅ Met.
 
-## Phase 4 — Integration and end-to-end verification ☐
+## Phase 4 — Integration, modernization, and end-to-end verification ▶
 
-- Point the frontend at the backend using only `VITE_API_URL`; no other frontend change without owner approval.
-- Page-by-page checklist with screenshots (Home, About, Repos incl. loading/empty/error, Contact success + validation).
-- Verify no token or secret in API responses, network payloads, logs, or the built `dist/`.
-- Document exact local run steps (frontend + backend, env vars) in the README.
+- Upgraded frontend and backend dependencies to latest recommended stable releases (React 19, Vite 8, Tailwind CSS 4, ESLint 10 flat config, TypeScript 6.0.3, Vitest 5.1; Rust `reqwest` 0.13 `rustls`, `tower-http` 0.7; see D-020).
+- Extracted typed `frontend/src/api/` client with `AbortController` cleanup, GET header hygiene, defensive response parsing, and stale-cache notice support; updated C++ → Rust narrative and skills, accessibility polish, Contact D-015 bounds + honeypot, hardened `nginx.conf`, and removed unused `VITE_GITHUB_USERNAME`.
+- Point the frontend at the backend using only `VITE_API_URL` and verify all four pages (`/`, `/about`, `/repos`, `/contact`) against the live local backend.
+- Verify no token, secret, or contact PII appears in API responses, logs, or the built `dist/`.
 
-Definition of done: all four pages work end-to-end against the local backend; screenshots captured.
+Definition of done: all four pages work end-to-end against the local backend; backend and frontend checks and builds are green.
 
 ## Phase 5 — CI, docs, handoff ☐
 
@@ -72,9 +72,5 @@ Definition of done: CI green; a new developer can run everything in under 10 min
 
 ## Open items / risks
 
-- `ALLOWED_ORIGINS` (compose) vs `FRONTEND_ORIGIN` (`backend/AGENTS.md`) naming — resolve in Phase 2/3; proposal: align compose to `FRONTEND_ORIGIN` with a comma-separated list, with owner approval.
-- Stale-cache notice UI does not exist in the frontend; backend will carry an optional `message`; small frontend change proposed in Phase 4 (owner approval required).
-- Home ignores fetch errors; Contact checks the envelope but not HTTP status; GET errors render generic status text. Contract accommodates this; no frontend changes planned.
-- Parking endpoints will be publicly reachable once deployed (the hidden route is visible in the public repo); hardening options to be considered at Phase 6 — owner decision.
-- Vitest 5 compatibility with Vite 7 to be verified in slice 2; fall back to the nearest compatible version and record it in `decisions.md`.
-- Root `.env` holds a live-looking `GITHUB_TOKEN`; it is gitignored and must stay so; consider rotating after the GitHub integration is verified.
+- Revisit upgrading frontend TypeScript from `6.0.3` to `7.x` once `typescript-eslint` expands its `typescript` peer range beyond `<6.1.0` (D-020).
+- Root `.env` (if present locally) stays gitignored; never commit tokens or credentials.

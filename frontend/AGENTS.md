@@ -1,14 +1,14 @@
-# AGENTS.frontend.md — React + Vite frontend (portfolio site)
+# AGENTS.md — React + Vite frontend (portfolio site)
 
-React SPA for a software engineer's portfolio site. Pages: Home, About, Repos, Contact. All dynamic data comes from the TypeScript backend; the frontend never talks to GitHub itself.
+React SPA for a software engineer's portfolio site. Pages: Home, About, Repos, Contact. All dynamic data comes from the Rust + Axum backend; the frontend never talks to GitHub itself.
 
-Scope: frontend only. Repo-wide conventions live in the root `AGENTS.md`; backend rules live in `AGENTS.backend.md`. The API contract between the two is frozen in the backend's `openapi.yaml` — frontend and backend change together through the contract.
+Scope: frontend only. Repo-wide conventions live in the root `AGENTS.md`; backend rules live in `backend/AGENTS.md`. The API contract between the two is frozen in the backend's `openapi.yaml` — frontend and backend change together through the contract.
 
 ## Stack
 
-- React 19.x + TypeScript strict, bundled by Vite 8. Runtime: Node.js 24 LTS. If `package.json` pins older majors, `package.json` wins — note the reason in `docs/decisions.md`.
-- Package manager: **pnpm 12** (same as the backend; never `npm`/`yarn`).
-- Tests: Vitest 5 + Testing Library. Lint/format: ESLint + Prettier.
+- React 19.x + TypeScript 6 (strict) + Tailwind CSS 4 (`@tailwindcss/vite`), bundled by Vite 8. Runtime: Node.js 24 LTS. If `package.json` pins older majors, `package.json` wins — note the reason in `docs/decisions.md`.
+- Package manager: **pnpm 12** (never `npm`/`yarn`).
+- Tests: Vitest 5 + Testing Library. Lint/format: ESLint 10 flat config (`typescript-eslint`) + Prettier.
 - Data access: only through the typed API client in `src/api/`, pointed at `VITE_API_URL` (the backend). Never call the GitHub API from the browser.
 
 ## Project Structure
@@ -29,13 +29,13 @@ pnpm install
 cp .env.example .env   # Vite exposes only VITE_* vars; never commit .env
 ```
 
-Set the backend URL, for example `VITE_API_URL=http://localhost:8080` (origin only; the API hook appends `/api/...`). Start the backend too (see `AGENTS.backend.md`).
+Set the backend URL, for example `VITE_API_URL=http://localhost:8080` (origin only; the API client appends `/api/...`). Start the backend too (see `backend/AGENTS.md`).
 
 ## Commands
 
 ```bash
 pnpm dev               # vite dev server (http://localhost:5173)
-pnpm build             # tsc -b && vite build -> dist/
+pnpm build             # tsc --noEmit && vite build -> dist/
 pnpm preview           # serve the production build locally
 pnpm test              # vitest run
 pnpm test:watch        # vitest in watch mode
@@ -130,4 +130,4 @@ export function ReposList() {
 - Component & state conventions: `docs/architecture.md`.
 - API contract: backend `openapi.yaml` and `docs/api.md`.
 - Frontend contract analysis: `docs/frontend-analysis.md`.
-- Backend conventions: `AGENTS.backend.md`.
+- Backend conventions: `backend/AGENTS.md`.

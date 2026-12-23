@@ -7,8 +7,8 @@ Repo-wide conventions for this monorepo. Package-specific rules live in:
 
 ## Layout
 
-- `frontend/` — React 18 + TypeScript + Vite 7 + Tailwind CSS.
-- `backend/` — Rust (edition 2024) + Axum 0.8 + Tokio + reqwest (rustls) + tower-http + tracing.
+- `frontend/` — React 19 + TypeScript 6 + Vite 8 + Tailwind CSS 4.
+- `backend/` — Rust (edition 2024) + Axum 0.8 + Tokio + reqwest 0.13 (rustls) + tower-http 0.7 + tracing.
 - `docs/` — `plan.md` (phases and status), `decisions.md` (decision log), `api.md`, and `frontend-analysis.md`.
 - Deploy target: AWS EC2 VPS running `docker-compose.yml` (nginx + Rust backend), per `docs/decisions.md` D-001 and D-019.
 

@@ -1,43 +1,34 @@
-# Build stage
-FROM node:24-alpine AS builder
+FROM rust:1-bookworm AS builder
 
 WORKDIR /app
 
-# Enable pnpm via Corepack
-RUN corepack enable
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir -p src \
+    && printf 'pub fn placeholder() {}\n' > src/lib.rs \
+    && printf 'fn main() {}\n' > src/main.rs \
+    && cargo build --release --locked \
+    && rm -rf src
 
-# Copy package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-# Install dependencies
-RUN pnpm install --frozen-lockfile
-
-# Copy source code
-COPY . .
-
-# Build the application
-RUN pnpm run build
-
-# Runtime stage
-FROM node:24-alpine
-
-WORKDIR /app
-ENV NODE_ENV=production
-
-# Enable pnpm via Corepack
-RUN corepack enable
-
-# Copy package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-# Install production dependencies only
-RUN pnpm install --prod --frozen-lockfile
-
-# Copy build output and fixtures
-COPY --from=builder /app/dist ./dist
+COPY src ./src
 COPY fixtures ./fixtures
+
+RUN touch src/lib.rs src/main.rs \
+    && cargo build --release --locked --bin portfolio-backend
+
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --uid 10001 app
+
+WORKDIR /app
+
+COPY --from=builder /app/target/release/portfolio-backend ./portfolio-backend
+COPY fixtures ./fixtures
+
+USER app
 
 EXPOSE 8080
 
-# Start the built server
-CMD ["node", "dist/server.js"]
+CMD ["/app/portfolio-backend"]

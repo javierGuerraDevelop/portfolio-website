@@ -8,8 +8,7 @@ info:
         `frontend/src/types/index.ts` and `frontend/src/hooks/useApi.ts`.
 
         All successful responses use the success envelope, all failures use the error
-        envelope. Internal parking endpoints are deliberately excluded from this document;
-        they are documented in `docs/api.md` under "Internal".
+        envelope.
     contact:
         name: Portfolio API maintainer
 servers:

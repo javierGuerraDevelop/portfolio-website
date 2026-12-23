@@ -4,24 +4,35 @@ import { describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
 
 vi.mock('@/hooks', () => ({
-    useApi: () => ({ data: null, loading: false, error: null, refetch: vi.fn() }),
-    postApi: vi.fn(),
+    useProfile: () => ({
+        data: null,
+        message: null,
+        loading: false,
+        error: null,
+        refetch: vi.fn(),
+    }),
 }));
 
 function renderHome() {
     return render(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
             <HomePage />
         </MemoryRouter>,
     );
 }
 
 describe('HomePage', () => {
-    it('renders the fallback hero content when profile data is unavailable', () => {
+    it('renders the C++ to Rust hero content and real GitHub link when profile data is unavailable', () => {
         renderHome();
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Javier Guerra');
-        expect(screen.getByText('Software Engineer')).toBeInTheDocument();
+        expect(screen.getByText('Systems Software Engineer')).toBeInTheDocument();
+        expect(screen.getByText(/transitioning to Rust for memory safety/i)).toBeInTheDocument();
+        expect(screen.queryByText(/golang/i)).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+            'href',
+            'https://github.com/javierGuerraDevelop',
+        );
     });
 
     it('links to the repos and contact pages', () => {

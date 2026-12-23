@@ -51,6 +51,3 @@ Thumbs.db
 
 # Internal planning (never commit)
 implementation_instructions.md
-
-# Private parking reference — contains real guest data (never commit)
-backend/parking_endpoint_go/

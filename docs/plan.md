@@ -6,8 +6,8 @@ Last updated: 2026-12-23.
 ## Phase 0 — Discovery and plan ✅ (approved 2026-09-30)
 
 - Frontend inventory completed with the explore pass (framework, router, package manager, API calls, env config, build tooling).
-- Clarifying questions answered; decisions recorded in `decisions.md` (D-001 … D-010).
-- Confirmed conventions: EC2 VPS + Docker Compose; pnpm 12 for both packages; `VITE_API_URL`; pinned repos via GraphQL; Resend for contact; static profile content; parking as regular backend endpoints.
+- Clarifying questions answered; decisions recorded in `decisions.md` (D-001 … D-008).
+- Confirmed conventions: EC2 VPS + Docker Compose; pnpm 12 for both packages; `VITE_API_URL`; pinned repos via GraphQL; Resend for contact; static profile content.
 
 ### Contract summary (frontend is authoritative; formalized in Phase 2)
 
@@ -16,7 +16,6 @@ Last updated: 2026-12-23.
 - `GET /api/repos` → `Repository[]` (pinned order; 19 fields exactly as in `frontend/src/types/index.ts`).
 - `POST /api/contact` → `null`; body `{ name, email, subject, message }`.
 - `GET /api/health` → ops probe (unused by the UI).
-- Parking (Phase 6, raw responses, not the envelope): `GET /api/parking/guests` → `{ guests: string[] }`; `POST /api/parking/register/:name` → `{ hoa_status: number, hoa_body: string }`.
 
 ## Phase 1 — Repo hygiene and landing the frontend as PRs ✅
 
@@ -26,10 +25,10 @@ Slices (one branch/PR at a time; owner merges before the next starts):
 2. ✅ `chore/frontend-tooling` — pnpm migration, ESLint, Vitest + Testing Library, scripts (`test`, `test:watch`, `typecheck`, `format`), `.env.example`. `src/` untouched. Merged (PR #2).
 3. ✅ `feat/app-shell-home` — Vite shell, layout, UI kit, hooks/types, Home page + smoke test. Merged (PR #3).
 4. ✅ `feat/about-contact` — About + Contact pages, Contact form tests. Merged (PR #4).
-5. ✅ `feat/repos-parking` — Repos + RepoCard + hidden ParkingPage; Repos state tests. Parking page lands unchanged; no parking API invocation anywhere. Merged (PR #5).
+5. ✅ Repos + RepoCard + Repos state tests. Merged (PR #5).
 6. ✅ `chore/polish` *(approved subset)* — Prettier sweep, heading a11y fixes, unused code/asset/dependency removal, responsive audit, `nginx.conf`. Merged (PR #6). Deferred: stale-cache notice, Home error notice, `VITE_GITHUB_USERNAME` cleanup (D-012).
 
-Definition of done: frontend fully tracked via merged PRs; `pnpm lint && pnpm typecheck && pnpm test && pnpm build` green in `frontend/`; `implementation_instructions.md` and `backend/parking_endpoint_go/` never staged; no attribution in any commit or PR. ✅ Met.
+Definition of done: frontend fully tracked via merged PRs; `pnpm lint && pnpm typecheck && pnpm test && pnpm build` green in `frontend/`; `implementation_instructions.md` never staged; no attribution in any commit or PR. ✅ Met.
 
 ## Phase 2 — Freeze the API contract ✅
 
@@ -48,14 +47,15 @@ Definition of done: owner signs off; contract frozen; later changes update contr
 
 Definition of done: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and `cargo build --release` green. ✅ Met.
 
-## Phase 4 — Integration and end-to-end verification ☐
+## Phase 4 — Integration, modernization, and end-to-end verification ▶
 
-- Point the frontend at the backend using only `VITE_API_URL`; no other frontend change without owner approval.
-- Page-by-page checklist with screenshots (Home, About, Repos incl. loading/empty/error, Contact success + validation).
-- Verify no token or secret in API responses, network payloads, logs, or the built `dist/`.
-- Document exact local run steps (frontend + backend, env vars) in the README.
+- Upgraded frontend and backend dependencies to latest recommended stable releases (React 19, Vite 8, Tailwind CSS 4, ESLint 10 flat config, TypeScript 6.0.3, Vitest 5.1; Rust `reqwest` 0.13 `rustls`, `tower-http` 0.7; see D-020).
+- Extracted typed `frontend/src/api/` client with `AbortController` cleanup, GET header hygiene, defensive response parsing, and stale-cache notice support; updated C++ → Rust narrative and skills, accessibility polish, Contact D-015 bounds + honeypot, hardened `nginx.conf`, and removed unused `VITE_GITHUB_USERNAME`.
+- Point the frontend at the backend using only `VITE_API_URL` and verify all four pages (`/`, `/about`, `/repos`, `/contact`) against the live local backend.
+- Verify no token, secret, or contact PII appears in API responses, logs, or the built `dist/`.
+- Added Google Cloud Run multi-container deployment config (`cloudrun.service.yaml`, `frontend/Dockerfile.cloudrun`, `frontend/nginx.cloudrun.conf`), fixed `backend/Dockerfile.dev` stale placeholder build caching, deployed `portfolio-website` in `us-east1`, and mapped `jguer.dev` / `www.jguer.dev` (D-021).
 
-Definition of done: all four pages work end-to-end against the local backend; screenshots captured.
+Definition of done: all four pages work end-to-end against the local backend; backend and frontend checks and builds are green.
 
 ## Phase 5 — CI, docs, handoff ☐
 
@@ -65,16 +65,7 @@ Definition of done: all four pages work end-to-end against the local backend; sc
 
 Definition of done: CI green; a new developer can run everything in under 10 minutes.
 
-## Phase 6 — Parking endpoints (moved to separate private service) ✅
-
-- Parking page was removed from the public frontend (`chore/remove-parking-page`, PR #9), and the parking service lives in a separate private repository outside this public repo (D-019).
-- No parking code, routes, or guest data live in this public repository.
-
 ## Open items / risks
 
-- `ALLOWED_ORIGINS` (compose) vs `FRONTEND_ORIGIN` (`backend/AGENTS.md`) naming — resolve in Phase 2/3; proposal: align compose to `FRONTEND_ORIGIN` with a comma-separated list, with owner approval.
-- Stale-cache notice UI does not exist in the frontend; backend will carry an optional `message`; small frontend change proposed in Phase 4 (owner approval required).
-- Home ignores fetch errors; Contact checks the envelope but not HTTP status; GET errors render generic status text. Contract accommodates this; no frontend changes planned.
-- Parking endpoints will be publicly reachable once deployed (the hidden route is visible in the public repo); hardening options to be considered at Phase 6 — owner decision.
-- Vitest 5 compatibility with Vite 7 to be verified in slice 2; fall back to the nearest compatible version and record it in `decisions.md`.
-- Root `.env` holds a live-looking `GITHUB_TOKEN`; it is gitignored and must stay so; consider rotating after the GitHub integration is verified.
+- Revisit upgrading frontend TypeScript from `6.0.3` to `7.x` once `typescript-eslint` expands its `typescript` peer range beyond `<6.1.0` (D-020).
+- Root `.env` (if present locally) stays gitignored; never commit tokens or credentials.

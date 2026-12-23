@@ -31,7 +31,6 @@ Sources: `frontend/src/types/index.ts`, `frontend/src/hooks/useApi.ts`,
 | About | `GET /api/profile` | spinner | message + retry | n/a | Splits `bio` on blank lines; skills/experience/education sections render only when the arrays are non-empty |
 | Repos | `GET /api/repos` | skeleton grid | message + retry | "No repositories found" | Client-side search over name/description/topics plus a language filter built from the response; sends **no query parameters**; an empty filtered result shows a "clear filters" state |
 | Contact | `GET /api/profile`, `POST /api/contact` | n/a (profile fetch is non-blocking) | shows envelope `error` | n/a | Success replaces the form with "Message Sent!"; failures keep the form and show the message; no PII is logged |
-| Parking (hidden route) | `GET /api/parking/guests`, `POST /api/parking/register/:name` | button spinner | raw text/status | n/a | **Raw responses, not the envelope.** Never invoked by tests or dev tooling; the owner verifies manually (D-010) |
 
 ## Exact shapes
 
@@ -58,4 +57,3 @@ Sources: `frontend/src/types/index.ts`, `frontend/src/hooks/useApi.ts`,
 - Contact: the UI enforces only `required` fields and an email input type; server-side bounds
   and the honeypot are defined in D-015. On `success: false` the UI displays `error`.
 - Health: not used by the UI.
-- Parking: excluded from the public contract; see `docs/api.md` → Internal.

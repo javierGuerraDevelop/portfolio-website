@@ -7,7 +7,7 @@ Dates refer to 2026.
 
 - **Decision:** Everything runs on a self-hosted AWS EC2 VPS using the existing `docker-compose.yml` + nginx + Let's Encrypt setup. No Lambda.
 - **Context:** The repo already ships compose files and an nginx config that proxies `/api/` to `backend:8080`.
-- **Alternatives:** AWS Lambda for the whole API; Lambda for the parking endpoint only; managed PaaS (Fly.io / Railway / Render); split frontend/backend hosting.
+- **Alternatives:** AWS Lambda for the whole API; managed PaaS (Fly.io / Railway / Render); split frontend/backend hosting.
 - **Outcome:** EC2 VPS chosen. Revisit only if operational burden becomes a problem.
 
 ## D-002 — Package layout and package manager (2026-09-30)
@@ -55,23 +55,9 @@ Dates refer to 2026.
 ## D-008 — Public repository: no real personal data in commits (2026-09-30)
 
 - **Decision:** The repository is public; commits contain no real personal data or secrets. `.env` stays gitignored; `.env.example` carries placeholders only.
-- **Context:** Deployment config already reads `GITHUB_TOKEN` and parking data from environment variables.
+- **Context:** Deployment config already reads `GITHUB_TOKEN` and provider credentials from environment variables.
 - **Alternatives:** Make the repository private.
 - **Outcome:** Keep public; sanitize everything that lands.
-
-## D-009 — Parking Go reference files stay gitignored (2026-09-30)
-
-- **Decision:** `backend/parking_endpoint_go/` is gitignored and stays local-only. It contains real guest names, plates, phone numbers, emails, an address, and a device identifier.
-- **Context:** The files are the source for the Phase 6 TypeScript port.
-- **Alternatives:** Commit sanitized copies; commit as-is (rejected: public repo, permanent history).
-- **Outcome:** Ignored at root and in `backend/.gitignore`; revisit after the port lands.
-
-## D-010 — Parking endpoints: regular Fastify routes, no tests, no Lambda (2026-09-30)
-
-- **Decision:** The parking code is ported to regular Fastify endpoints in the main backend as the last milestone (Phase 6), with exact parity to the Go implementation: same API paths, same HOA endpoint URL, device ID byte-identical, same payload fields, 15s upstream timeout. Guest roster, address, and device ID come from `PARKING_*` env vars; `resident_pin` and `unit_number` are genuinely blank. No automated tests; nothing in dev, tests, or CI may invoke these endpoints.
-- **Context:** Parking registration calls a live third-party service and creates a real parking pass. The owner tests it manually.
-- **Alternatives:** AWS Lambda handler; tests with a mocked upstream; hardcoding values in source (rejected: public repo + PII).
-- **Outcome:** Endpoints live in `backend/src/routes/parking.ts` + `backend/src/services/parking.ts`; a deliberate, documented exception to the TDD rule in `backend/AGENTS.md`.
 
 ## D-011 — Commit and PR style: plain Conventional Commits, summary-only PRs (2026-09-30)
 
@@ -93,13 +79,6 @@ Dates refer to 2026.
 - **Context:** Four public endpoints with stable shapes; zod is required at request boundaries anyway (`backend/AGENTS.md`). Verified against TypeScript 7 (strict, NodeNext) and a runtime parse smoke in a scratch sandbox.
 - **Alternatives:** Generate the OpenAPI document from zod (`zod-to-openapi`); generate zod and client types from `openapi.yaml` (`openapi-typescript`, `openapi-fetch`); JSON Schema as the single source. Rejected: extra toolchain and build steps for a small, rarely changing surface.
 - **Outcome:** Contract changes update `openapi.yaml`, the schemas, `docs/api.md`, and frontend types together; Phase 3 adds tests that validate real responses against the schemas.
-
-## D-014 — Parking endpoints excluded from the public OpenAPI document (2026-09-30)
-
-- **Decision:** `backend/openapi.yaml` documents only the public endpoints; the parking endpoints live in `docs/api.md` under "Internal" and keep raw responses instead of the envelope (D-010).
-- **Context:** The parking page is a hidden route backed by a live third-party service; the repo is public, but the API surface is not meant for external integration.
-- **Alternatives:** Include them in `openapi.yaml` with an `x-internal` marker; keep a separate internal spec file. Rejected: the public contract should describe only the public surface.
-- **Outcome:** Phase 6 implements the endpoints; no automated tests; never invoked in dev/test/CI.
 
 ## D-015 — Contact validation bounds and honeypot (2026-09-30)
 
@@ -131,7 +110,21 @@ Dates refer to 2026.
 
 ## D-019 — Backend rewrite in Rust with Axum (2026-12-23)
 
-- **Decision:** Rewrite `backend/` from Node.js/TypeScript (Fastify) to stable Rust (edition 2024) using `axum` 0.8, `tokio`, `serde`/`serde_json`, `reqwest` (with `rustls-tls`), `tower-http`, `tracing`/`tracing-subscriber`, and `thiserror`. Call GitHub GraphQL and Resend REST APIs directly with `reqwest` instead of pulling in SDK wrappers. Keep parking strictly out of this public repository in a separate private Rust service.
+- **Decision:** Rewrite `backend/` from Node.js/TypeScript (Fastify) to stable Rust (edition 2024) using `axum` 0.8, `tokio`, `serde`/`serde_json`, `reqwest` (with `rustls-tls`), `tower-http`, `tracing`/`tracing-subscriber`, and `thiserror`. Call GitHub GraphQL and Resend REST APIs directly with `reqwest` instead of pulling in SDK wrappers.
 - **Context:** The portfolio showcases systems and backend engineering; Rust provides a single static-like native binary, low memory footprint on the EC2 VPS, compile-time type safety, and minimal runtime image size while preserving 100% wire compatibility with `backend/openapi.yaml` and the unchanged React frontend (`frontend/`).
 - **Alternatives:** Keep Fastify on Node.js 24; rewrite in Go (`net/http`); use Actix-web or Rocket; add third-party GitHub/Resend Rust SDKs (rejected: unnecessary dependency weight for two simple HTTP JSON calls).
 - **Outcome:** `backend/` builds to a minimal Debian slim container with CA certificates, preserves all environment variables, JSON envelopes, validation rules, TTL caching, rate limiting, CORS allowlist, and security headers, and passes full unit and router-level integration tests without binding sockets or calling live APIs.
+
+## D-020 — Frontend modernization, toolchain upgrades, and infra cleanup (2026-12-23)
+
+- **Decision:** Supersede D-007 and upgrade the frontend stack to React 19.3, React Router 7.18, Vite 8.4, Tailwind CSS 4.3 (`@tailwindcss/vite`, CSS-first `@theme`), ESLint 10 flat config with `typescript-eslint` 8.77, Vitest 5.1, Testing Library 16 / jest-dom 8, Radix UI latest, and `lucide-react` 1.95 (replacing removed `Github`/`Linkedin` brand icons with inline SVG components). Pin TypeScript to `~6.0.3`. Resolve transitive dev-dependency advisories via `frontend/pnpm-workspace.yaml` overrides. Remove unused `VITE_GITHUB_USERNAME` (superseding the deferred portion of D-012) and ship the stale-cache notice UI on Repos. Upgrade backend crates to `reqwest` 0.13 (`rustls` feature) and `tower-http` 0.7.
+- **Context:** Keeping dependencies on current stable releases eliminates legacy ESLint 8 / PostCSS / Tailwind 3 / React 18 drift and brings `frontend/` in line with `frontend/AGENTS.md`. `typescript-eslint` 8.77 declares peerDependency `typescript >=4.8.4 <6.1.0`, so TypeScript 7.x cannot yet be linted without peer conflicts. `lucide-react` 1.x removed brand icons.
+- **Alternatives:** Force TypeScript 7 with broken/suppressed lint rules (rejected); stay on Tailwind CSS 3 / ESLint 8 (rejected: stale toolchain); add a third-party brand icon package for two SVGs (rejected: unnecessary dependency).
+- **Outcome:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm audit` pass cleanly with zero warnings or vulnerabilities; backend `cargo fmt`, `cargo clippy`, `cargo test`, and `cargo build --release` remain green with 100% frozen API contract compatibility. Revisit TypeScript 7 once `typescript-eslint` widens its peer range.
+
+## D-021 — Production deployment on Google Cloud Run with `jguer.dev` (2026-12-23)
+
+- **Decision:** Deploy the portfolio to Google Cloud Run (`us-east1`) as a single multi-container service (`cloudrun.service.yaml`): `frontend` nginx ingress on port `8080` (`frontend/Dockerfile.cloudrun`, `frontend/nginx.cloudrun.conf`) proxying `/api/` to the `backend` Rust sidecar on `127.0.0.1:8081` (`backend/Dockerfile`), mapped to `jguer.dev` and `www.jguer.dev` via Cloud Run Domain Mappings with Google-managed TLS. Secrets (such as `GITHUB_TOKEN`) live in GCP Secret Manager.
+- **Context:** Supersedes D-001's EC2 VPS operational overhead with scale-to-zero managed containers while keeping `docker-compose.yml` intact for local/VPS parity.
+- **Alternatives:** Two separate Cloud Run services (rejected: requires cross-origin `VITE_API_URL` rebuilds or a paid Cloud Load Balancer for unified routing); keeping EC2 + Let's Encrypt certbot (rejected: ongoing VM and TLS renewal maintenance).
+- **Outcome:** Single public origin (`https://jguer.dev`), automatic TLS provisioning/renewal, scale-to-zero cost efficiency, and zero backend code changes.

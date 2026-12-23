@@ -9,8 +9,8 @@ Scope: backend only. Repo-wide conventions live in the root `AGENTS.md`; fronten
 - Stable Rust (edition 2024), strict typing, `Result` + `thiserror` error handling.
 - HTTP framework: **Axum 0.8** on **Tokio**.
 - Serialization: **serde** / **serde_json**.
-- HTTP client: **reqwest** with `rustls-tls` for direct calls to GitHub GraphQL and Resend REST APIs.
-- Middleware: **tower-http** (CORS allowlist, security headers, HTTP tracing).
+- HTTP client: **reqwest 0.13** with `rustls` for direct calls to GitHub GraphQL and Resend REST APIs.
+- Middleware: **tower-http 0.7** (CORS allowlist, security headers, HTTP tracing).
 - Logging: **tracing** / **tracing-subscriber**.
 - Cache: in-memory TTL cache with serve-stale-on-failure (`src/cache.rs`). No external cache unless asked.
 
@@ -59,7 +59,7 @@ Verify a single test fast: `cargo test get_repos`.
 - Never expose `GITHUB_TOKEN`, `RESEND_API_KEY`, contact PII, or stack traces in responses or logs.
 - CORS allowlist from comma-separated `FRONTEND_ORIGIN`; never use `*`.
 - The frontend must run against this backend by changing only `VITE_API_URL`.
-- Serve only the public `/api` JSON surface; parking belongs in a separate private repository.
+- Serve everything under `/api`, JSON only.
 
 ## Code style
 
@@ -99,4 +99,3 @@ Verify a single test fast: `cargo test get_repos`.
 - Never: commit secrets, `.env`, or real credentials.
 - Never: log, return, or embed `GITHUB_TOKEN`, `RESEND_API_KEY`, or contact PII.
 - Never: break a frozen API shape without updating the contract docs and getting sign-off.
-- Never: add parking code, routes, or guest data to this public repository.

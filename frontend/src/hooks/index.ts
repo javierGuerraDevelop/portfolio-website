@@ -1,1 +1,1 @@
-export { useApi, postApi } from './useApi';
+export { useApi, useProfile, useRepos } from './useApi';

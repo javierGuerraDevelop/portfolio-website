@@ -1,39 +1,36 @@
 import { useState, useMemo } from 'react';
-import { Search, Filter, FolderGit2 } from 'lucide-react';
+import { Search, Filter, FolderGit2, Info, RefreshCw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SectionHeader, RepoCard, ErrorMessage } from '@/components/shared';
-import { useApi } from '@/hooks';
-import { Repository } from '@/types';
+import { useRepos } from '@/hooks';
 
-const LANGUAGE_FILTERS = ['All', 'TypeScript', 'JavaScript', 'Python', 'Go', 'Rust', 'Java'];
+const DEFAULT_LANGUAGE_FILTERS = ['All', 'Rust', 'C++', 'C', 'TypeScript', 'Python', 'Go'];
 
 export function ReposPage() {
-    const { data: repos, loading, error, refetch } = useApi<Repository[]>('/api/repos');
+    const { data: repos, message, loading, error, refetch } = useRepos();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedLanguage, setSelectedLanguage] = useState('All');
 
-    // Get unique languages from repos
     const availableLanguages = useMemo(() => {
-        if (!repos) return LANGUAGE_FILTERS;
+        if (!repos || repos.length === 0) return DEFAULT_LANGUAGE_FILTERS;
         const languages = new Set(
             repos.map((repo) => repo.language).filter((lang): lang is string => lang !== null),
         );
         return ['All', ...Array.from(languages).sort()];
     }, [repos]);
 
-    // Filter repos based on search and language
     const filteredRepos = useMemo(() => {
         if (!repos) return [];
+        const query = searchQuery.trim().toLowerCase();
 
         return repos.filter((repo) => {
             const matchesSearch =
-                repo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                repo.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                repo.topics?.some((topic) =>
-                    topic.toLowerCase().includes(searchQuery.toLowerCase()),
-                );
+                query.length === 0 ||
+                repo.name.toLowerCase().includes(query) ||
+                repo.description?.toLowerCase().includes(query) ||
+                repo.topics?.some((topic) => topic.toLowerCase().includes(query));
 
             const matchesLanguage =
                 selectedLanguage === 'All' || repo.language === selectedLanguage;
@@ -44,10 +41,10 @@ export function ReposPage() {
 
     if (error) {
         return (
-            <div className='container mx-auto px-4 py-16'>
+            <div className='container mx-auto px-4 py-16 md:py-24'>
                 <SectionHeader
                     title='GitHub Repositories'
-                    subtitle='Explore my open source projects and contributions'
+                    subtitle='Pinned systems, backend, and open-source projects'
                     level={1}
                 />
                 <ErrorMessage message={error} onRetry={refetch} className='mt-12' />
@@ -59,42 +56,72 @@ export function ReposPage() {
         <div className='container mx-auto px-4 py-16 md:py-24'>
             <SectionHeader
                 title='GitHub Repositories'
-                subtitle='Explore my open source projects and contributions'
+                subtitle='Pinned systems, backend, and open-source projects'
                 level={1}
             />
 
+            {/* Stale-cache / degraded-mode notice */}
+            {!loading && message && (
+                <div
+                    role='status'
+                    className='max-w-2xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm'
+                >
+                    <div className='flex items-center gap-2.5'>
+                        <Info className='w-4 h-4 shrink-0 text-amber-400' aria-hidden='true' />
+                        <span>{message}</span>
+                    </div>
+                    <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        onClick={refetch}
+                        className='self-start sm:self-auto text-amber-200 hover:text-amber-100 hover:bg-amber-500/15 gap-1.5 h-8'
+                    >
+                        <RefreshCw className='w-3.5 h-3.5' aria-hidden='true' />
+                        Refresh
+                    </Button>
+                </div>
+            )}
+
             {/* Filters */}
-            <div className='mb-8 space-y-4'>
-                {/* Search */}
+            <div className='mb-10 space-y-4'>
                 <div className='relative max-w-md mx-auto'>
-                    <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground' />
+                    <Search
+                        className='absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground'
+                        aria-hidden='true'
+                    />
                     <Input
                         type='search'
-                        placeholder='Search repositories...'
+                        aria-label='Search repositories'
+                        placeholder='Search repositories, topics...'
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className='pl-10'
                     />
                 </div>
 
-                {/* Language Filter */}
-                <div className='flex flex-wrap justify-center gap-2'>
+                <div
+                    role='group'
+                    aria-label='Filter repositories by language'
+                    className='flex flex-wrap justify-center gap-2'
+                >
                     {availableLanguages.slice(0, 10).map((language) => (
                         <Button
                             key={language}
+                            type='button'
                             variant={selectedLanguage === language ? 'default' : 'outline'}
                             size='sm'
+                            aria-pressed={selectedLanguage === language}
                             onClick={() => setSelectedLanguage(language)}
-                            className='transition-all duration-200'
+                            className='font-mono text-xs transition-all duration-200'
                         >
                             {language}
                         </Button>
                     ))}
                 </div>
 
-                {/* Results count */}
                 {!loading && (
-                    <p className='text-center text-sm text-muted-foreground'>
+                    <p className='text-center text-sm text-muted-foreground font-mono'>
                         Showing {filteredRepos.length} of {repos?.length || 0} repositories
                     </p>
                 )}
@@ -104,7 +131,7 @@ export function ReposPage() {
             {loading && (
                 <div className='grid sm:grid-cols-2 lg:grid-cols-3 gap-6'>
                     {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className='space-y-4 p-6 border border-border rounded-xl'>
+                        <div key={i} className='space-y-4 p-6 surface-card rounded-xl'>
                             <Skeleton className='h-6 w-3/4' />
                             <Skeleton className='h-4 w-full' />
                             <Skeleton className='h-4 w-2/3' />
@@ -136,17 +163,18 @@ export function ReposPage() {
                 </div>
             )}
 
-            {/* Empty State */}
+            {/* Empty Filter State */}
             {!loading && filteredRepos.length === 0 && repos && repos.length > 0 && (
                 <div className='text-center py-16'>
                     <div className='w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-4'>
-                        <Filter className='w-8 h-8 text-muted-foreground' />
+                        <Filter className='w-8 h-8 text-muted-foreground' aria-hidden='true' />
                     </div>
-                    <h3 className='text-lg font-semibold mb-2'>No matching repositories</h3>
+                    <h2 className='text-lg font-semibold mb-2'>No matching repositories</h2>
                     <p className='text-muted-foreground mb-4'>
                         Try adjusting your search or filter criteria
                     </p>
                     <Button
+                        type='button'
                         variant='outline'
                         onClick={() => {
                             setSearchQuery('');
@@ -162,9 +190,9 @@ export function ReposPage() {
             {!loading && (!repos || repos.length === 0) && !error && (
                 <div className='text-center py-16'>
                     <div className='w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-4'>
-                        <FolderGit2 className='w-8 h-8 text-muted-foreground' />
+                        <FolderGit2 className='w-8 h-8 text-muted-foreground' aria-hidden='true' />
                     </div>
-                    <h3 className='text-lg font-semibold mb-2'>No repositories found</h3>
+                    <h2 className='text-lg font-semibold mb-2'>No repositories found</h2>
                     <p className='text-muted-foreground'>Check back later for new projects</p>
                 </div>
             )}

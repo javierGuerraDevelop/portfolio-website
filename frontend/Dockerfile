@@ -5,11 +5,9 @@ WORKDIR /app
 
 # Build arguments
 ARG VITE_API_URL
-ARG VITE_GITHUB_USERNAME
 
 # Set environment variables for build
 ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_GITHUB_USERNAME=$VITE_GITHUB_USERNAME
 
 # Enable pnpm via Corepack
 RUN corepack enable

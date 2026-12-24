@@ -31,7 +31,7 @@ describe('HomePage', () => {
         expect(screen.queryByText(/golang/i)).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
             'href',
-            'https://github.com/javierGuerraDevelop',
+            'https://github.com/jguerdev',
         );
     });
 

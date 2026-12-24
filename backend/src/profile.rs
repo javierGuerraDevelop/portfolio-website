@@ -47,7 +47,7 @@ pub fn default_profile() -> Profile {
         social_links: vec![
             SocialLink {
                 name: "GitHub".to_owned(),
-                url: "https://github.com/javierGuerraDevelop".to_owned(),
+                url: "https://github.com/jguerdev".to_owned(),
                 icon: "github".to_owned(),
             },
             SocialLink {

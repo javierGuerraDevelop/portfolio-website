@@ -40,7 +40,7 @@ spec:
             - name: PORT
               value: '8081'
             - name: GITHUB_USERNAME
-              value: javierGuerraDevelop
+              value: jguerdev
             - name: FRONTEND_ORIGIN
               value: https://jguer.dev,https://www.jguer.dev,https://portfolio-website-856756285987.us-east1.run.app
             - name: GITHUB_TOKEN

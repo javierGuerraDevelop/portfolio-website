@@ -53,7 +53,7 @@ describe('ContactPage', () => {
         expect(screen.getByRole('heading', { level: 1, name: 'Get in Touch' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
             'href',
-            'https://github.com/javierGuerraDevelop',
+            'https://github.com/jguerdev',
         );
 
         fillForm();

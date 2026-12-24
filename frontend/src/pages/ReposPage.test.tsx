@@ -14,10 +14,10 @@ function makeRepo(overrides: Partial<Repository> = {}): Repository {
     return {
         id: 1,
         name: 'alpha',
-        full_name: 'javierGuerraDevelop/alpha',
+        full_name: 'jguerdev/alpha',
         description: 'Demo repository',
-        html_url: 'https://github.com/javierGuerraDevelop/alpha',
-        clone_url: 'https://github.com/javierGuerraDevelop/alpha.git',
+        html_url: 'https://github.com/jguerdev/alpha',
+        clone_url: 'https://github.com/jguerdev/alpha.git',
         language: 'Rust',
         stargazers_count: 3,
         forks_count: 1,
@@ -91,7 +91,7 @@ describe('ReposPage', () => {
         expect(screen.getByText('Showing 2 of 2 repositories')).toBeInTheDocument();
 
         const alphaLink = screen.getByRole('link', { name: 'View alpha on GitHub' });
-        expect(alphaLink).toHaveAttribute('href', 'https://github.com/javierGuerraDevelop/alpha');
+        expect(alphaLink).toHaveAttribute('href', 'https://github.com/jguerdev/alpha');
         expect(alphaLink.className).not.toContain('opacity-0');
 
         fireEvent.click(screen.getByRole('button', { name: /refresh/i }));

@@ -15,7 +15,7 @@ describe('Footer', () => {
         expect(screen.queryByText(/golang|using c\+\+, go/i)).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
             'href',
-            'https://github.com/javierGuerraDevelop',
+            'https://github.com/jguerdev',
         );
     });
 });
